@@ -64,4 +64,14 @@ stages:
     params:
       - drop_redundant_columns.columns
     outs:
+      - data/interim/70_redundant_dropped.csv
+
+  drop_undocumented_columns:
+    cmd: python src/80_drop_undocumented_columns.py
+    deps:
+      - src/80_drop_undocumented_columns.py
+      - data/interim/70_redundant_dropped.csv
+    params:
+      - drop_undocumented_columns.path_columns
+    outs:
       - data/processed/runs_clean.csv

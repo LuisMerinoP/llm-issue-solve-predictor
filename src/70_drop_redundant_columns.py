@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 
 IN = Path("data/interim/60_constants_dropped.csv")
-OUT = Path("data/processed/runs_clean.csv")
+OUT = Path("data/interim/70_redundant_dropped.csv")
 
 
 def ratio_matches(stored, num, den, atol):

@@ -138,8 +138,8 @@ stages:
       size: 1193394
     - path: src/70_drop_redundant_columns.py
       hash: md5
-      md5: 8a8ad457e4284bb67e5d7fc6c25ed06c
-      size: 2612
+      md5: ac8040deace724f420143fff965a6b10
+      size: 2620
     params:
       params.yaml:
         drop_redundant_columns.columns:
@@ -156,7 +156,30 @@ stages:
           success: resolved with "not evaluated" turned into False (target in 
             disguise)
     outs:
-    - path: data/processed/runs_clean.csv
+    - path: data/interim/70_redundant_dropped.csv
       hash: md5
       md5: 9445096496cfb94b209537994770b760
       size: 1072762
+  drop_undocumented_columns:
+    cmd: python src/80_drop_undocumented_columns.py
+    deps:
+    - path: data/interim/70_redundant_dropped.csv
+      hash: md5
+      md5: 9445096496cfb94b209537994770b760
+      size: 1072762
+    - path: src/80_drop_undocumented_columns.py
+      hash: md5
+      md5: ea4cae64ddeb46e90ce6b7cfe0048eaa
+      size: 1372
+    params:
+      params.yaml:
+        drop_undocumented_columns.path_columns:
+        - stdout_log
+        - stderr_log
+        - trajectory_file
+        - patch_file
+    outs:
+    - path: data/processed/runs_clean.csv
+      hash: md5
+      md5: a39139ed70dcf2bb7238ce423a9dac75
+      size: 706439
