@@ -22,3 +22,6 @@ mlartifacts/
 # data/processed/ is tracked for now; uncomment to regenerate instead of commit.
 # data/processed/*
 # !data/processed/.gitkeep
+
+# Folder for playground scripts and docs.
+/ignore
