@@ -1,0 +1,62 @@
+schema: '2.0'
+stages:
+  merge:
+    cmd: python src/10_merge.py
+    deps:
+    - path: data/raw/swebench_lite_runs_I.csv
+      hash: md5
+      md5: c930d6c835628ddf4dcc307bd592506a
+      size: 1003292
+    - path: data/raw/swebench_lite_runs_II.csv
+      hash: md5
+      md5: 6ed475199e2bd4c65c8d5256d736f0cc
+      size: 274991
+    - path: src/10_merge.py
+      hash: md5
+      md5: da0745a639b6afdc9840199742e549b0
+      size: 856
+    outs:
+    - path: data/interim/10_merged.csv
+      hash: md5
+      md5: ff0f9a9393e26b447dfc0a857b88169c
+      size: 1282091
+  extract_notes:
+    cmd: python src/30_extract_notes.py
+    deps:
+    - path: data/interim/20_deduplicated.csv
+      hash: md5
+      md5: 61a6a381584dc4221bfbd7ac374d575d
+      size: 1281119
+    - path: src/30_extract_notes.py
+      hash: md5
+      md5: 37bb81a4b3a3353232ca3519a91e275e
+      size: 1050
+    outs:
+    - path: data/processed/runs_clean.csv
+      hash: md5
+      md5: 44249b904a713ae433f0f0fd8b1126ae
+      size: 1304644
+  remove_duplicates:
+    cmd: python src/20_remove_duplicates.py
+    deps:
+    - path: data/interim/10_merged.csv
+      hash: md5
+      md5: ff0f9a9393e26b447dfc0a857b88169c
+      size: 1282091
+    - path: src/20_remove_duplicates.py
+      hash: md5
+      md5: db49e2e2d725010ac4a0350e0e23ee31
+      size: 1180
+    params:
+      params.yaml:
+        remove_duplicates.exclusions:
+        - experiment_id: EXP_astropy__astropy-12907_ONLINE_R2
+          source: II
+          reason: 'Duplicate of the File I run. Inconsistent record: APIConnectionError,
+            1 LLM call, 0 tokens, patch_generated=False, yet patch_applied=True and
+            resolved=True.'
+    outs:
+    - path: data/interim/20_deduplicated.csv
+      hash: md5
+      md5: 61a6a381584dc4221bfbd7ac374d575d
+      size: 1281119

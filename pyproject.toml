@@ -3,11 +3,18 @@ name = "llm-code-issue-solve-capability-predictor"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "dvc>=3.67.1",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "mlflow>=3.18.1",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
+    "pyyaml>=6.0.4",
     "scikit-learn>=1.10.0",
     "seaborn>=0.13.2",
+]
+
+[dependency-groups]
+dev = [
+    "daff>=1.4.2",
 ]
