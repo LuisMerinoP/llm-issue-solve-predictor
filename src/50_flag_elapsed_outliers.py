@@ -10,7 +10,7 @@ import pandas as pd
 import yaml
 
 IN = Path("data/interim/40_evaluated_flagged.csv")
-OUT = Path("data/processed/runs_clean.csv")
+OUT = Path("data/interim/50_elapsed_flagged.csv")
 
 
 def main():

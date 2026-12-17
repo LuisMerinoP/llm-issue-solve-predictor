@@ -44,4 +44,24 @@ stages:
     params:
       - flag_elapsed_outliers.max_sec_per_step
     outs:
+      - data/interim/50_elapsed_flagged.csv
+
+  drop_constant_columns:
+    cmd: python src/60_drop_constant_columns.py
+    deps:
+      - src/60_drop_constant_columns.py
+      - data/interim/50_elapsed_flagged.csv
+    params:
+      - drop_constant_columns.columns
+    outs:
+      - data/interim/60_constants_dropped.csv
+
+  drop_redundant_columns:
+    cmd: python src/70_drop_redundant_columns.py
+    deps:
+      - src/70_drop_redundant_columns.py
+      - data/interim/60_constants_dropped.csv
+    params:
+      - drop_redundant_columns.columns
+    outs:
       - data/processed/runs_clean.csv

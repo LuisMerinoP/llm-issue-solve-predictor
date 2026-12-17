@@ -85,13 +85,78 @@ stages:
       size: 1311375
     - path: src/50_flag_elapsed_outliers.py
       hash: md5
-      md5: 4c829061951226b9dc2b6ed131e6dc41
-      size: 1003
+      md5: 9ec021c3225ea7c1e2178ff5a37d69b4
+      size: 1009
     params:
       params.yaml:
         flag_elapsed_outliers.max_sec_per_step: 10
     outs:
-    - path: data/processed/runs_clean.csv
+    - path: data/interim/50_elapsed_flagged.csv
       hash: md5
       md5: 7b79950ca9ed10e8698dd858f71ce0a9
       size: 1319100
+  drop_constant_columns:
+    cmd: python src/60_drop_constant_columns.py
+    deps:
+    - path: data/interim/50_elapsed_flagged.csv
+      hash: md5
+      md5: 7b79950ca9ed10e8698dd858f71ce0a9
+      size: 1319100
+    - path: src/60_drop_constant_columns.py
+      hash: md5
+      md5: f166bd1df304d27b51163ba6f9730f2b
+      size: 1096
+    params:
+      params.yaml:
+        drop_constant_columns.columns:
+          model_name: constant setup (claude-haiku-4-5)
+          model_provider: constant setup (Anthropic)
+          temperature: constant setup (0.0)
+          top_p: constant setup (1.0 or empty; being filled only marks the 
+            repeated-runs batch)
+          max_tokens: constant setup (4096)
+          agent_name: constant setup (mini-swe-agent)
+          agent_version: constant setup (1.0.0)
+          benchmark: constant setup (SWE-bench)
+          benchmark_version: constant setup (Lite)
+          step_limit: constant setup (100)
+          input_cost_usd: broken, always 0.0 (cost is only in total_cost_usd)
+          output_cost_usd: broken, always 0.0 (cost is only in total_cost_usd)
+          pytest_output: always empty
+          exception: always empty
+    outs:
+    - path: data/interim/60_constants_dropped.csv
+      hash: md5
+      md5: 6a1e7a9afc4ff97174b1ffb12c44e642
+      size: 1193394
+  drop_redundant_columns:
+    cmd: python src/70_drop_redundant_columns.py
+    deps:
+    - path: data/interim/60_constants_dropped.csv
+      hash: md5
+      md5: 6a1e7a9afc4ff97174b1ffb12c44e642
+      size: 1193394
+    - path: src/70_drop_redundant_columns.py
+      hash: md5
+      md5: 8a8ad457e4284bb67e5d7fc6c25ed06c
+      size: 2612
+    params:
+      params.yaml:
+        drop_redundant_columns.columns:
+          llm_calls: exact copy of steps_used
+          problem_category: exact copy of repository
+          timestamp: start_time + 2 h (time-zone offset)
+          step_limit_ratio: steps_used / 100
+          cost_per_step: total_cost_usd / steps_used
+          end_time: start_time + elapsed_seconds
+          total_tokens: input_tokens + output_tokens
+          cache_hit_ratio: cached_input_tokens / input_tokens
+          f2p_rate: f2p_passed / f2p_total (0/0 stored inconsistently)
+          p2p_rate: p2p_passed / p2p_total (0/0 stored inconsistently)
+          success: resolved with "not evaluated" turned into False (target in 
+            disguise)
+    outs:
+    - path: data/processed/runs_clean.csv
+      hash: md5
+      md5: 9445096496cfb94b209537994770b760
+      size: 1072762
