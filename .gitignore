@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow (local tracking store, see notebook)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Data: raw CSVs are committed and never modified.
+# data/processed/ is tracked for now; uncomment to regenerate instead of commit.
+# data/processed/*
+# !data/processed/.gitkeep
