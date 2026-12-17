@@ -1,0 +1,65 @@
+remove_duplicates:
+  # Records removed after merging the raw files, with the reason for each decision.
+  # Add or remove entries here and run `dvc repro`: DVC detects the change and re-runs the merge.
+  exclusions:
+    - experiment_id: EXP_astropy__astropy-12907_ONLINE_R2
+      source: II
+      reason: >-
+        Duplicate of the File I run. Inconsistent record: APIConnectionError, 1 LLM call,
+        0 tokens, patch_generated=False, yet patch_applied=True and resolved=True.
+
+flag_elapsed_outliers:
+  # A run is flagged when its wall-clock time per agent step exceeds this value (seconds).
+  # Normal runs take ~3 s/step (95% under 4.7 s); the slow batches took 20-550 s/step (waiting, not work).
+  max_sec_per_step: 10
+
+drop_constant_columns:
+  # Columns with a single value (or always empty) in every run: no information for models or clustering.
+  # Their values describe the experimental setup: all runs use claude-haiku-4-5 (Anthropic), temperature 0,
+  # top_p 1.0 (default; only recorded for the repeated runs), max_tokens 4096, mini-swe-agent 1.0.0,
+  # SWE-bench Lite and a 100-step limit. The stage fails if any listed column stops being constant.
+  columns:
+    model_name: constant setup (claude-haiku-4-5)
+    model_provider: constant setup (Anthropic)
+    temperature: constant setup (0.0)
+    top_p: constant setup (1.0 or empty; being filled only marks the repeated-runs batch)
+    max_tokens: constant setup (4096)
+    agent_name: constant setup (mini-swe-agent)
+    agent_version: constant setup (1.0.0)
+    benchmark: constant setup (SWE-bench)
+    benchmark_version: constant setup (Lite)
+    step_limit: constant setup (100)
+    input_cost_usd: broken, always 0.0 (cost is only in total_cost_usd)
+    output_cost_usd: broken, always 0.0 (cost is only in total_cost_usd)
+    pytest_output: always empty
+    exception: always empty
+
+drop_redundant_columns:
+  # Columns that repeat information held by other columns (exact copies or one-line calculations),
+  # plus `success`, which is the target in disguise. The stage checks each relationship before dropping.
+  columns:
+    llm_calls: exact copy of steps_used
+    problem_category: exact copy of repository
+    timestamp: start_time + 2 h (time-zone offset)
+    step_limit_ratio: steps_used / 100
+    cost_per_step: total_cost_usd / steps_used
+    end_time: start_time + elapsed_seconds
+    total_tokens: input_tokens + output_tokens
+    cache_hit_ratio: cached_input_tokens / input_tokens
+    f2p_rate: f2p_passed / f2p_total (0/0 stored inconsistently)
+    p2p_rate: p2p_passed / p2p_total (0/0 stored inconsistently)
+    success: resolved with "not evaluated" turned into False (target in disguise)
+
+drop_undocumented_columns:
+  # Columns not described in metrics.md that are left after the earlier steps
+  # (success: step 70; pytest_output, exception: step 60).
+  notes: >-
+    Held exit_status and web_searches, extracted in step 30; nothing else in the text, so it is redundant.
+    The stage checks notes can be rebuilt exactly from those two columns before dropping it.
+  path_columns:
+    # File paths, different on every row; they point to files not available to us and the folder name
+    # only repeats mode + run_number. The stage checks they are unique per row.
+    - stdout_log
+    - stderr_log
+    - trajectory_file
+    - patch_file

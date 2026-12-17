@@ -1,0 +1,77 @@
+# Naming convention: src/NN_<action>.py writes data/interim/NN_<state>.csv (steps numbered in tens).
+# The last stage always writes data/processed/runs_clean.csv, the file the notebook reads.
+stages:
+  merge:
+    cmd: python src/10_merge.py
+    deps:
+      - src/10_merge.py
+      - data/raw/swebench_lite_runs_I.csv
+      - data/raw/swebench_lite_runs_II.csv
+    outs:
+      - data/interim/10_merged.csv
+
+  remove_duplicates:
+    cmd: python src/20_remove_duplicates.py
+    deps:
+      - src/20_remove_duplicates.py
+      - data/interim/10_merged.csv
+    params:
+      - remove_duplicates.exclusions
+    outs:
+      - data/interim/20_deduplicated.csv
+
+  extract_notes:
+    cmd: python src/30_extract_notes.py
+    deps:
+      - src/30_extract_notes.py
+      - data/interim/20_deduplicated.csv
+    outs:
+      - data/interim/30_notes_extracted.csv
+
+  flag_evaluated:
+    cmd: python src/40_flag_evaluated.py
+    deps:
+      - src/40_flag_evaluated.py
+      - data/interim/30_notes_extracted.csv
+    outs:
+      - data/interim/40_evaluated_flagged.csv
+
+  flag_elapsed_outliers:
+    cmd: python src/50_flag_elapsed_outliers.py
+    deps:
+      - src/50_flag_elapsed_outliers.py
+      - data/interim/40_evaluated_flagged.csv
+    params:
+      - flag_elapsed_outliers.max_sec_per_step
+    outs:
+      - data/interim/50_elapsed_flagged.csv
+
+  drop_constant_columns:
+    cmd: python src/60_drop_constant_columns.py
+    deps:
+      - src/60_drop_constant_columns.py
+      - data/interim/50_elapsed_flagged.csv
+    params:
+      - drop_constant_columns.columns
+    outs:
+      - data/interim/60_constants_dropped.csv
+
+  drop_redundant_columns:
+    cmd: python src/70_drop_redundant_columns.py
+    deps:
+      - src/70_drop_redundant_columns.py
+      - data/interim/60_constants_dropped.csv
+    params:
+      - drop_redundant_columns.columns
+    outs:
+      - data/interim/70_redundant_dropped.csv
+
+  drop_undocumented_columns:
+    cmd: python src/80_drop_undocumented_columns.py
+    deps:
+      - src/80_drop_undocumented_columns.py
+      - data/interim/70_redundant_dropped.csv
+    params:
+      - drop_undocumented_columns.path_columns
+    outs:
+      - data/processed/runs_clean.csv
