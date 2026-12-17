@@ -7,3 +7,8 @@ remove_duplicates:
       reason: >-
         Duplicate of the File I run. Inconsistent record: APIConnectionError, 1 LLM call,
         0 tokens, patch_generated=False, yet patch_applied=True and resolved=True.
+
+flag_elapsed_outliers:
+  # A run is flagged when its wall-clock time per agent step exceeds this value (seconds).
+  # Normal runs take ~3 s/step (95% under 4.7 s); the slow batches took 20-550 s/step (waiting, not work).
+  max_sec_per_step: 10

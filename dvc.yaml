@@ -34,4 +34,14 @@ stages:
       - src/40_flag_evaluated.py
       - data/interim/30_notes_extracted.csv
     outs:
+      - data/interim/40_evaluated_flagged.csv
+
+  flag_elapsed_outliers:
+    cmd: python src/50_flag_elapsed_outliers.py
+    deps:
+      - src/50_flag_elapsed_outliers.py
+      - data/interim/40_evaluated_flagged.csv
+    params:
+      - flag_elapsed_outliers.max_sec_per_step
+    outs:
       - data/processed/runs_clean.csv

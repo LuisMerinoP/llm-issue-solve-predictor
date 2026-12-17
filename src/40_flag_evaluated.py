@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 IN = Path("data/interim/30_notes_extracted.csv")
-OUT = Path("data/processed/runs_clean.csv")
+OUT = Path("data/interim/40_evaluated_flagged.csv")
 
 
 def main():

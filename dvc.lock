@@ -69,10 +69,29 @@ stages:
       size: 1304644
     - path: src/40_flag_evaluated.py
       hash: md5
-      md5: a099862a3897d73bba210cb5de9572a8
-      size: 920
+      md5: 9e733c5a2d92eafe961e862daa9021dc
+      size: 928
     outs:
-    - path: data/processed/runs_clean.csv
+    - path: data/interim/40_evaluated_flagged.csv
       hash: md5
       md5: 09b81302a9f179984e36e6eb8a9537d1
       size: 1311375
+  flag_elapsed_outliers:
+    cmd: python src/50_flag_elapsed_outliers.py
+    deps:
+    - path: data/interim/40_evaluated_flagged.csv
+      hash: md5
+      md5: 09b81302a9f179984e36e6eb8a9537d1
+      size: 1311375
+    - path: src/50_flag_elapsed_outliers.py
+      hash: md5
+      md5: 4c829061951226b9dc2b6ed131e6dc41
+      size: 1003
+    params:
+      params.yaml:
+        flag_elapsed_outliers.max_sec_per_step: 10
+    outs:
+    - path: data/processed/runs_clean.csv
+      hash: md5
+      md5: 7b79950ca9ed10e8698dd858f71ce0a9
+      size: 1319100
