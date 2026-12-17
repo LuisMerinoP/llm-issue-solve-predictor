@@ -29,10 +29,10 @@ stages:
       size: 1281119
     - path: src/30_extract_notes.py
       hash: md5
-      md5: 37bb81a4b3a3353232ca3519a91e275e
-      size: 1050
+      md5: b7bb67f055de91f2e00d02fcd999b8f4
+      size: 1056
     outs:
-    - path: data/processed/runs_clean.csv
+    - path: data/interim/30_notes_extracted.csv
       hash: md5
       md5: 44249b904a713ae433f0f0fd8b1126ae
       size: 1304644
@@ -60,3 +60,19 @@ stages:
       hash: md5
       md5: 61a6a381584dc4221bfbd7ac374d575d
       size: 1281119
+  flag_evaluated:
+    cmd: python src/40_flag_evaluated.py
+    deps:
+    - path: data/interim/30_notes_extracted.csv
+      hash: md5
+      md5: 44249b904a713ae433f0f0fd8b1126ae
+      size: 1304644
+    - path: src/40_flag_evaluated.py
+      hash: md5
+      md5: a099862a3897d73bba210cb5de9572a8
+      size: 920
+    outs:
+    - path: data/processed/runs_clean.csv
+      hash: md5
+      md5: 09b81302a9f179984e36e6eb8a9537d1
+      size: 1311375

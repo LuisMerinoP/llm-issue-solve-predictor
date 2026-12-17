@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 IN = Path("data/interim/20_deduplicated.csv")
-OUT = Path("data/processed/runs_clean.csv")
+OUT = Path("data/interim/30_notes_extracted.csv")
 
 
 def main():

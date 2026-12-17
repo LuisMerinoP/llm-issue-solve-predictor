@@ -26,4 +26,12 @@ stages:
       - src/30_extract_notes.py
       - data/interim/20_deduplicated.csv
     outs:
+      - data/interim/30_notes_extracted.csv
+
+  flag_evaluated:
+    cmd: python src/40_flag_evaluated.py
+    deps:
+      - src/40_flag_evaluated.py
+      - data/interim/30_notes_extracted.csv
+    outs:
       - data/processed/runs_clean.csv
